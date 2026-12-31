@@ -1,0 +1,24 @@
+---
+name: 💡 I have an idea
+description: Suggest something new, or something that could be better.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for thinking along with us! ❤️
+
+        Is your idea about the software in the app itself? Then its own project is the best place for it. This is the place for ideas about how it works as a Home Assistant app.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What is your idea?
+      description: What would you like to see, and what problem does it solve for you?
+    validations:
+      required: true
+  - type: textarea
+    id: additional-information
+    attributes:
+      label: Anything else?
+      description: For example how you work around it now, screenshots or links.
+    validations:
+      required: false

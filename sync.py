@@ -2,9 +2,11 @@
 """Keep our standard files the same in all repositories.
 
 The originals are in this repository; `sync.json` says where each one goes, and
-which repositories have their own version of it. Run this after changing one of
-them: every repository with a different version gets a pull request. Nothing is
-ever written to a main branch.
+which repositories have their own version of it. Files under `remove` get
+deleted everywhere.
+
+Run this after changing something: every repository that is different gets a pull
+request. Nothing is ever written to a main branch.
 
 The version of our shared workflows that a repository uses is left as it is, as
 Renovate takes care of that.
@@ -72,13 +74,13 @@ def repositories() -> list[str]:
     return sorted(set(names) - set(CONFIG["skip"]))
 
 
-def differences(repository: str, ref: str) -> dict[str, bytes]:
-    """Return the files that are different or missing, with what they should be."""
+def differences(repository: str, ref: str) -> dict[str, bytes | None]:
+    """Return the files to change, with what they should be, or None to remove it."""
     base = f"repos/{ORGANIZATION}/{repository}/git"
     tree = api(f"{base}/trees/{ref}?recursive=1")
     current = {item["path"]: item["sha"] for item in tree["tree"]}
 
-    result = {}
+    result = dict.fromkeys(path for path in CONFIG["remove"] if path in current)
     for path, content in FILES.items():
         if repository in CONFIG["files"][path]["own"]:
             continue
@@ -94,13 +96,16 @@ def differences(repository: str, ref: str) -> dict[str, bytes]:
     return result
 
 
-def description(changed: dict[str, bytes]) -> str:
+def description(changed: dict[str, bytes | None]) -> str:
     """Fill in the pull request template."""
     prompt = "> (Describe the changes and rationale behind them)\n"
     template = FILES[".github/PULL_REQUEST_TEMPLATE.md"].decode()
     if prompt not in template:
         raise RuntimeError("The pull request template has changed; update sync.py")
-    files = "\n".join(f"- `{path}`" for path in changed)
+    files = "\n".join(
+        f"- `{path}`" + (" (removed)" if content is None else "")
+        for path, content in changed.items()
+    )
     return template.replace(
         prompt,
         f"{prompt}\nUpdates these files to the shared version from our"
@@ -110,7 +115,7 @@ def description(changed: dict[str, bytes]) -> str:
     )
 
 
-def push(repository: str, changed: dict[str, bytes]) -> None:
+def push(repository: str, changed: dict[str, bytes | None]) -> None:
     """Put the files on a branch, on top of the default branch."""
 
     def git(*arguments: str) -> None:
@@ -129,15 +134,18 @@ def push(repository: str, changed: dict[str, bytes]) -> None:
         git("clone", "--quiet", "--depth=1", url, ".")
         for path, content in changed.items():
             file = Path(folder) / path
+            if content is None:
+                file.unlink()
+                continue
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(content)
-        git("add", "--", *changed)
+        git("add", "--all", "--", *changed)
         git("commit", "--quiet", "--message", TITLE)
         # The branch is only used by this script, so it can be replaced
         git("push", "--quiet", "--force", "origin", f"HEAD:refs/heads/{BRANCH}")
 
 
-def open_pull_request(repository: str, changed: dict[str, bytes]) -> str:
+def open_pull_request(repository: str, changed: dict[str, bytes | None]) -> str:
     """Open a pull request with the files, or update the one there is."""
     base = f"repos/{ORGANIZATION}/{repository}"
     pulls = api(f"{base}/pulls?state=open&head={ORGANIZATION}:{BRANCH}")

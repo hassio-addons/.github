@@ -1,0 +1,40 @@
+---
+name: Sync standard files
+
+# yamllint disable-line rule:truthy
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/*.md"
+      - ".github/FUNDING.yml"
+      - "sync.json"
+      - "sync.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync
+
+jobs:
+  sync:
+    name: 🔄 Sync standard files
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🔄 Open pull requests for what is different
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          if [[ -z "${GH_TOKEN}" ]]; then
+            echo "::warning::Skipped, as there is no SYNC_TOKEN secret"
+            exit 0
+          fi
+          python3 sync.py

@@ -21,6 +21,6 @@ Even better: You could submit a pull request with a fix / new feature!
 1. Search the repository for open or closed pull requests that relate to your
    submission. You don't want to duplicate effort.
 
-1. You may merge the pull request in once you have the sign-off of two other
+1. You may merge the pull request once you have the sign-off of two other
    developers, or if you do not have permission to do that, you may request
    the second reviewer to merge it for you.

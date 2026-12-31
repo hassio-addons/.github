@@ -10,7 +10,7 @@ The version of our shared workflows that a repository uses is left as it is, as
 Renovate takes care of that.
 
 Use `--dry-run` to only show what would change, and name repositories to limit
-it to those. It uses your own login of the GitHub CLI.
+it to those. It uses your own login of the GitHub CLI, and your SSH key to push.
 """
 
 import argparse
@@ -19,6 +19,7 @@ import hashlib
 import json
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 
 ORGANIZATION = "hassio-addons"
@@ -109,59 +110,46 @@ def description(changed: dict[str, bytes]) -> str:
     )
 
 
+def push(repository: str, changed: dict[str, bytes]) -> None:
+    """Put the files on a branch, on top of the default branch."""
+
+    def git(*arguments: str) -> None:
+        result = subprocess.run(
+            ["git", *arguments],
+            cwd=folder,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode:
+            raise RuntimeError(f"git {arguments[0]}: {result.stderr.strip()}")
+
+    with tempfile.TemporaryDirectory() as folder:
+        url = f"git@github.com:{ORGANIZATION}/{repository}.git"
+        git("clone", "--quiet", "--depth=1", url, ".")
+        for path, content in changed.items():
+            file = Path(folder) / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(content)
+        git("add", "--", *changed)
+        git("commit", "--quiet", "--message", TITLE)
+        # The branch is only used by this script, so it can be replaced
+        git("push", "--quiet", "--force", "origin", f"HEAD:refs/heads/{BRANCH}")
+
+
 def open_pull_request(repository: str, changed: dict[str, bytes]) -> str:
-    """Put the files on a branch, and open or update its pull request."""
+    """Open a pull request with the files, or update the one there is."""
     base = f"repos/{ORGANIZATION}/{repository}"
-    default = api(base)["default_branch"]
-    head = api(f"{base}/git/ref/heads/{default}")["object"]["sha"]
     pulls = api(f"{base}/pulls?state=open&head={ORGANIZATION}:{BRANCH}")
 
     if pulls and not differences(repository, BRANCH):
         return f"already open: {pulls[0]['html_url']}"
 
-    tree = [
-        {
-            "path": path,
-            "mode": "100644",
-            "type": "blob",
-            "sha": api(
-                f"{base}/git/blobs",
-                {
-                    "content": base64.b64encode(content).decode(),
-                    "encoding": "base64",
-                },
-            )["sha"],
-        }
-        for path, content in changed.items()
-    ]
-    parent = api(f"{base}/git/commits/{head}")
-    commit = api(
-        f"{base}/git/commits",
-        {
-            "message": TITLE,
-            "parents": [head],
-            "tree": api(
-                f"{base}/git/trees",
-                {"base_tree": parent["tree"]["sha"], "tree": tree},
-            )["sha"],
-        },
-    )["sha"]
-
-    # The branch is only used by this script, so it can be replaced
-    if any(
-        ref["ref"] == f"refs/heads/{BRANCH}"
-        for ref in api(f"{base}/git/matching-refs/heads/{BRANCH}")
-    ):
-        api(f"{base}/git/refs/heads/{BRANCH}", {"sha": commit, "force": True}, "PATCH")
-    else:
-        api(f"{base}/git/refs", {"ref": f"refs/heads/{BRANCH}", "sha": commit})
+    push(repository, changed)
+    body = description(changed)
 
     if pulls:
-        pull = api(
-            f"{base}/pulls/{pulls[0]['number']}",
-            {"body": description(changed)},
-            "PATCH",
-        )
+        pull = api(f"{base}/pulls/{pulls[0]['number']}", {"body": body}, "PATCH")
         return f"updated: {pull['html_url']}"
 
     pull = api(
@@ -169,8 +157,8 @@ def open_pull_request(repository: str, changed: dict[str, bytes]) -> str:
         {
             "title": TITLE,
             "head": BRANCH,
-            "base": default,
-            "body": description(changed),
+            "base": api(base)["default_branch"],
+            "body": body,
         },
     )
     api(f"{base}/issues/{pull['number']}/labels", {"labels": [LABEL]})

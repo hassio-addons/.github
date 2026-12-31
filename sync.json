@@ -1,0 +1,155 @@
+{
+  "skip": [".github"],
+  "remove": [".github/ISSUE_TEMPLATE.md"],
+  "ideas": { "repository": "add-on-ideas" },
+  "files": {
+    ".github/CODEOWNERS": {
+      "source": "files/CODEOWNERS",
+      "own": ["repository-updater"]
+    },
+    ".github/CODE_OF_CONDUCT.md": {
+      "source": ".github/CODE_OF_CONDUCT.md",
+      "own": []
+    },
+    ".github/CONTRIBUTING.md": {
+      "source": ".github/CONTRIBUTING.md",
+      "own": ["bashio", "repository-updater"]
+    },
+    ".github/FUNDING.yml": {
+      "source": ".github/FUNDING.yml",
+      "own": ["app-bookstack", "app-chrony"]
+    },
+    ".github/ISSUE_TEMPLATE/bug_report.yaml": {
+      "source": "files/ISSUE_TEMPLATE/bug_report.yaml",
+      "own": ["bashio", "repository-updater", "workflows"]
+    },
+    ".github/ISSUE_TEMPLATE/config.yml": {
+      "source": "files/ISSUE_TEMPLATE/config.yml",
+      "own": ["bashio", "repository-updater", "workflows"]
+    },
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "source": ".github/PULL_REQUEST_TEMPLATE.md",
+      "own": []
+    },
+    ".github/SECURITY.md": {
+      "source": ".github/SECURITY.md",
+      "own": [
+        "app-actual-budget",
+        "app-appdaemon",
+        "app-audiobookshelf",
+        "app-bazarr",
+        "app-bookstack",
+        "app-calibre-web",
+        "app-chrony",
+        "app-dispatcharr",
+        "app-emqx",
+        "app-file-explorer",
+        "app-foldingathome",
+        "app-freshrss",
+        "app-grafana",
+        "app-homebox",
+        "app-influxdb",
+        "app-jellyfin",
+        "app-jupyterlab",
+        "app-lidarr",
+        "app-mealie",
+        "app-motioneye",
+        "app-mqtt-explorer",
+        "app-mqtt-io",
+        "app-n8n",
+        "app-nginx-proxy-manager",
+        "app-nzbget",
+        "app-phpmyadmin",
+        "app-prowlarr",
+        "app-qbittorrent",
+        "app-seerr",
+        "app-sparkyfitness",
+        "app-spotweb",
+        "app-stirling-pdf",
+        "app-syncthing",
+        "app-tasmoadmin",
+        "app-tautulli",
+        "app-thelounge",
+        "app-traccar",
+        "app-victoriametrics",
+        "app-vscode",
+        "app-whisparr",
+        "app-wireguard",
+        "bashio",
+        "repository-updater"
+      ]
+    },
+    ".github/workflows/ci.yaml": {
+      "source": "files/workflows/ci.yaml",
+      "own": [
+        "app-base",
+        "app-base-python",
+        "app-debian-base",
+        "app-jupyterlab",
+        "app-node-red",
+        "app-tasmoadmin",
+        "app-ubuntu-base",
+        "app-uptime-kuma",
+        "app-vaultwarden",
+        "app-zwave-js-ui",
+        "bashio",
+        "repository",
+        "repository-beta",
+        "repository-edge",
+        "repository-updater",
+        "workflows"
+      ]
+    },
+    ".github/workflows/deploy.yaml": {
+      "source": "files/workflows/deploy.yaml",
+      "own": [
+        "app-base",
+        "app-base-python",
+        "app-debian-base",
+        "app-jupyterlab",
+        "app-node-red",
+        "app-tasmoadmin",
+        "app-ubuntu-base",
+        "app-uptime-kuma",
+        "app-vaultwarden",
+        "app-zwave-js-ui",
+        "bashio",
+        "repository",
+        "repository-beta",
+        "repository-edge",
+        "repository-updater",
+        "workflows"
+      ]
+    },
+    ".github/workflows/labels.yaml": {
+      "source": "files/workflows/labels.yaml",
+      "own": ["bashio", "repository-updater", "workflows"]
+    },
+    ".github/workflows/pr-labels.yaml": {
+      "source": "files/workflows/pr-labels.yaml",
+      "own": ["bashio", "repository-updater", "workflows"]
+    },
+    ".github/workflows/release-drafter.yaml": {
+      "source": "files/workflows/release-drafter.yaml",
+      "own": [
+        "bashio",
+        "repository",
+        "repository-beta",
+        "repository-edge",
+        "repository-updater",
+        "workflows"
+      ]
+    },
+    ".yamllint": {
+      "source": "files/yamllint",
+      "own": [
+        "app-adguard-home",
+        "bashio",
+        "repository",
+        "repository-beta",
+        "repository-edge",
+        "repository-updater"
+      ]
+    }
+  }
+}

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Keep our standard files the same in all repositories.
 
-The files in `.github` of this repository are the originals. Every repository
-with a different version of one of them gets a pull request. Use `--dry-run` to
-only show what would change, and name repositories to limit it to those.
+The files in `.github` of this repository are the originals. Run this after
+changing one of them: every repository with a different version gets a pull
+request. Nothing is ever written to a main branch.
 
-Needs the GitHub CLI, logged in with an account that can push to them.
+Use `--dry-run` to only show what would change, and name repositories to limit
+it to those. It uses your own login of the GitHub CLI.
 """
 
 import argparse

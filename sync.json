@@ -1,6 +1,7 @@
 {
   "skip": [".github"],
   "remove": [".github/ISSUE_TEMPLATE.md"],
+  "ideas": { "repository": "add-on-ideas" },
   "files": {
     ".github/CODEOWNERS": {
       "source": "files/CODEOWNERS",

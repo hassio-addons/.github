@@ -2,7 +2,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: 💡 Ideas and feature requests
-    url: https://github.com/hassio-addons/{{ repository }}/discussions/new?category=ideas
+    url: https://github.com/hassio-addons/{{ repository }}/discussions/new?category={{ ideas }}
     about: Suggest something new, or something that could be better, in our discussions.
   - name: 💬 Questions and help
     url: https://community.home-assistant.io

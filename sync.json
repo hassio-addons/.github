@@ -19,15 +19,11 @@
       "own": ["app-bookstack", "app-chrony"]
     },
     ".github/ISSUE_TEMPLATE/bug_report.yaml": {
-      "source": ".github/ISSUE_TEMPLATE/bug_report.yaml",
+      "source": "files/ISSUE_TEMPLATE/bug_report.yaml",
       "own": ["bashio", "repository-updater", "workflows"]
     },
     ".github/ISSUE_TEMPLATE/config.yml": {
-      "source": ".github/ISSUE_TEMPLATE/config.yml",
-      "own": ["bashio", "repository-updater", "workflows"]
-    },
-    ".github/ISSUE_TEMPLATE/feature_request.yaml": {
-      "source": ".github/ISSUE_TEMPLATE/feature_request.yaml",
+      "source": "files/ISSUE_TEMPLATE/config.yml",
       "own": ["bashio", "repository-updater", "workflows"]
     },
     ".github/PULL_REQUEST_TEMPLATE.md": {

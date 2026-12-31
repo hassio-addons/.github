@@ -8,8 +8,9 @@ deleted everywhere.
 Run this after changing something: every repository that is different gets a pull
 request. Nothing is ever written to a main branch.
 
-The version of our shared workflows that a repository uses is left as it is, as
-Renovate takes care of that.
+`{{ repository }}` in a file becomes the name of the repository. The version of
+our shared workflows that a repository uses is left as it is, as Renovate takes
+care of that.
 
 Use `--dry-run` to only show what would change, and name repositories to limit
 it to those. It uses your own login of the GitHub CLI, and your SSH key to push.
@@ -84,6 +85,8 @@ def differences(repository: str, ref: str) -> dict[str, bytes | None]:
     for path, content in FILES.items():
         if repository in CONFIG["files"][path]["own"]:
             continue
+
+        content = content.replace(b"{{ repository }}", repository.encode())
 
         if PIN.search(content) and path in current:
             blob = api(f"{base}/blobs/{current[path]}")

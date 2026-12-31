@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Keep our standard files the same in all repositories.
 
-The files in `.github` of this repository are the originals. Run this after
-changing one of them: every repository with a different version gets a pull
-request. Nothing is ever written to a main branch.
+The originals are in this repository; `sync.json` says where each one goes, and
+which repositories have their own version of it. Run this after changing one of
+them: every repository with a different version gets a pull request. Nothing is
+ever written to a main branch.
+
+The version of our shared workflows that a repository uses is left as it is, as
+Renovate takes care of that.
 
 Use `--dry-run` to only show what would change, and name repositories to limit
 it to those. It uses your own login of the GitHub CLI.
@@ -13,6 +17,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -23,7 +28,12 @@ LABEL = "documentation"
 
 ROOT = Path(__file__).parent
 CONFIG = json.loads((ROOT / "sync.json").read_text(encoding="utf-8"))
-FILES = {path: (ROOT / path).read_bytes() for path in CONFIG["files"]}
+FILES = {
+    path: (ROOT / file["source"]).read_bytes() for path, file in CONFIG["files"].items()
+}
+
+# For example: app-ci.yaml@<commit> # v6.0.0
+PIN = re.compile(rb"(?<=\.yaml)@[0-9a-f]{40} # v\S+")
 
 
 def api(path: str, data: dict | None = None, method: str | None = None) -> dict | list:
@@ -61,19 +71,29 @@ def repositories() -> list[str]:
     return sorted(set(names) - set(CONFIG["skip"]))
 
 
-def differences(repository: str, ref: str) -> list[str]:
-    """Return the files that are different or missing in a repository."""
-    tree = api(f"repos/{ORGANIZATION}/{repository}/git/trees/{ref}?recursive=1")
+def differences(repository: str, ref: str) -> dict[str, bytes]:
+    """Return the files that are different or missing, with what they should be."""
+    base = f"repos/{ORGANIZATION}/{repository}/git"
+    tree = api(f"{base}/trees/{ref}?recursive=1")
     current = {item["path"]: item["sha"] for item in tree["tree"]}
-    return [
-        path
-        for path, content in FILES.items()
-        if repository not in CONFIG["files"][path]
-        and current.get(path) != blob_id(content)
-    ]
+
+    result = {}
+    for path, content in FILES.items():
+        if repository in CONFIG["files"][path]["own"]:
+            continue
+
+        if PIN.search(content) and path in current:
+            blob = api(f"{base}/blobs/{current[path]}")
+            if pin := PIN.search(base64.b64decode(blob["content"])):
+                content = PIN.sub(pin.group(), content)
+
+        if current.get(path) != blob_id(content):
+            result[path] = content
+
+    return result
 
 
-def description(changed: list[str]) -> str:
+def description(changed: dict[str, bytes]) -> str:
     """Fill in the pull request template."""
     prompt = "> (Describe the changes and rationale behind them)\n"
     template = FILES[".github/PULL_REQUEST_TEMPLATE.md"].decode()
@@ -89,7 +109,7 @@ def description(changed: list[str]) -> str:
     )
 
 
-def open_pull_request(repository: str, changed: list[str]) -> str:
+def open_pull_request(repository: str, changed: dict[str, bytes]) -> str:
     """Put the files on a branch, and open or update its pull request."""
     base = f"repos/{ORGANIZATION}/{repository}"
     default = api(base)["default_branch"]
@@ -107,12 +127,12 @@ def open_pull_request(repository: str, changed: list[str]) -> str:
             "sha": api(
                 f"{base}/git/blobs",
                 {
-                    "content": base64.b64encode(FILES[path]).decode(),
+                    "content": base64.b64encode(content).decode(),
                     "encoding": "base64",
                 },
             )["sha"],
         }
-        for path in changed
+        for path, content in changed.items()
     ]
     parent = api(f"{base}/git/commits/{head}")
     commit = api(

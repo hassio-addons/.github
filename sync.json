@@ -140,6 +140,21 @@
         "workflows"
       ]
     },
+    ".pre-commit-config.yaml": {
+      "source": "files/pre-commit-config.yaml",
+      "own": [
+        "app-base",
+        "app-base-python",
+        "app-debian-base",
+        "app-ubuntu-base",
+        "bashio",
+        "repository",
+        "repository-beta",
+        "repository-edge",
+        "repository-updater",
+        "workflows"
+      ]
+    },
     ".yamllint": {
       "source": "files/yamllint",
       "own": [
